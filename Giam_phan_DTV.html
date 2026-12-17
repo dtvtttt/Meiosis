@@ -1,0 +1,106 @@
+<!doctype html><html lang="vi"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>DTV Biology • Giảm phân</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#061628;color:white;font:16px Arial}main{width:min(100%,1200px,calc((100vh - 145px)*1.778));min-width:min(100%,640px);margin:auto}canvas{width:100%;display:block}nav,footer{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:7px}button,select{font:inherit;background:#16334a;border:1px solid #345168;color:white;border-radius:9px;cursor:pointer;padding:10px}button:hover{border-color:#59ebcf}nav button{flex:auto;font-size:15px}button.on,#play{background:#58e5ca;color:#06273a;font-weight:bold}input{flex:1;min-width:90px;accent-color:#58e5ca}#time{font-variant-numeric:tabular-nums}@media(max-width:680px){button,select,nav button{font-size:13px;padding:8px}footer{gap:4px}}
+nav button{padding:9px 5px;font-size:14px}@media(max-width:850px){nav{display:grid;grid-template-columns:repeat(5,1fr)}nav button{font-size:12px}}</style><main><canvas id="cv" width="1280" height="720" aria-label="Hoạt động của nhiễm sắc thể trong giảm phân"></canvas><nav id="tabs"></nav><footer><button id="play">Ⅱ Tạm dừng</button><button id="reset" title="Xem từ đầu">↺</button><input id="seek" aria-label="Thời gian" type=range min=0 max=68 step=.01 value=0><span id="time"></span><select id="speed" aria-label="Tốc độ"><option value=".25">0,25×</option><option value=".5">0,5×</option><option selected value="1">1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select><button id="full" title="Toàn màn hình">⛶</button></footer></main>
+<script>
+const emblem=new Image();emblem.onload=()=>draw(t);emblem.src='data:image/webp;base64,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';
+const phases=[
+[0,'Kì đầu I','PROPHASE I','DNA đã nhân đôi một lần trước giảm phân. Các nhiễm sắc thể (NST) kép co xoắn và tiếp hợp theo từng cặp tương đồng.','3 cặp NST tương đồng','6 NST kép gồm 12 chromatid','Đầu I',5],
+[7,'Trao đổi chéo','KÌ ĐẦU I   /   CROSSING OVER','Quan sát cặp xanh và hồng. Hai chromatid ở phía trong thuộc hai NST tương đồng khác nhau. Chúng là hai chromatid không chị em.','1 cặp NST kép','Theo dõi hai chromatid ở giữa','Trao đổi chéo',7],
+[22,'Kì giữa I','METAPHASE I','Các cặp NST kép tương đồng xếp thành hai hàng ở mặt phẳng xích đạo. Hai NST trong mỗi cặp hướng về hai cực đối diện.','3 cặp NST kép','Mỗi cặp định hướng độc lập','Giữa I',26],
+[28,'Kì sau I','ANAPHASE I','Hai NST kép trong mỗi cặp tương đồng phân li về hai cực. Hai chromatid chị em vẫn gắn nhau ở vùng tâm động.','3 NST kép về mỗi cực','Các NST tương đồng đã tách nhau','Sau I',32.5],
+[34,'Kì cuối I','TELOPHASE I','Tế bào chất phân chia. Mỗi tế bào con nhận một NST kép từ mỗi cặp tương đồng. Số lượng NST giảm đi một nửa.','2 tế bào đơn bội','Mỗi tế bào có n = 3 NST kép','Cuối I',39],
+[40,'Kì đầu II','PROPHASE II','Không có lần nhân đôi DNA nào giữa hai lần phân bào. Trong mỗi tế bào, thoi phân bào mới hình thành.','3 NST kép / tế bào','Mỗi NST vẫn gồm 2 chromatid','Đầu II',43],
+[45,'Kì giữa II','METAPHASE II','Ở mỗi tế bào, các NST kép xếp thành một hàng trên mặt phẳng xích đạo. Hai chromatid chị em hướng về hai cực đối diện.','3 NST kép / tế bào','6 chromatid trong mỗi tế bào','Giữa II',48],
+[50,'Kì sau II','ANAPHASE II','Hai chromatid chị em tách nhau ở tâm động và trở thành các NST đơn. Mỗi cực nhận một NST đơn từ mỗi NST kép.','3 NST đơn về mỗi cực','Quan sát hai NST có đoạn đổi màu','Sau II',54],
+[56,'Kì cuối II','TELOPHASE II','Các NST đơn về hai cực, màng nhân tái tạo và tế bào chất phân chia. Mô hình giữ rõ các đoạn màu để dễ theo dõi.','4 tế bào đơn bội','Mỗi tế bào có n = 3 NST đơn','Cuối II',62],
+[63,'Kết quả','MEIOSIS   /   2n → n','Trong ví dụ chỉ có một lần trao đổi chéo, hai trong bốn tế bào mang NST tái tổ hợp. Hãy tìm đầu màu hồng trên NST xanh và ngược lại.','1 lần nhân đôi DNA','2 lần phân bào tạo 4 tế bào','Kết quả',65]];
+const c=cv.getContext('2d'),pi=Math.PI,mint='#68efd5',white='#f3f9ff',muted='#b2ccde',gold='#ffc765',cols=['#66bdff','#ff779a','#55e7ba','#c59aff','#ff9862','#f4de61'];
+function label(s,x,y,n,color=white,w=500){c.fillStyle=color;c.font=w+' '+n+'px Liberation Sans, Arial';c.fillText(s,x,y)}
+function line(points,color,width=2){c.beginPath();points.forEach(([x,y])=>c.lineTo(x,y));c.strokeStyle=color;c.lineWidth=width;c.stroke()}
+function oval(x,y,a,b,fill,stroke,width=2){c.beginPath();c.ellipse(x,y,a,b,0,0,2*pi);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}}
+function glow(x,y,r,a,b){let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,a);g.addColorStop(1,b);return g}
+const mix=(a,b,f)=>a+(b-a)*f;
+let t=0,running=true,last=0;
+function draw(v){
+let k=phases.findLastIndex(p=>p[0]<=v),p=phases[k],step=(a,b)=>{let f=Math.max(0,Math.min(1,(v-a)/(b-a)));return f*f*(3-2*f)};
+let coil=step(5,10),open=step(10.9,13),align=step(13,18),split=step(23,29.6),loose=step(30,35.9),pinch=step(31,39),apart=step(39,41),move=step(5,11);
+c.lineJoin=c.lineCap='round';c.fillStyle='#061628';c.fillRect(0,0,1280,720);
+if(emblem.naturalWidth)c.drawImage(emblem,35,7,59,59);label('DTV Biology',106,45,21,mint,700);line([[251,21],[251,53]],'#345168');label('Giảm phân',272,48,31,white,700);label('Tế bào động vật   •   2n = 6',950,46,22,muted);
+line([[36,73],[1244,73]],'#234059');line([[724,105],[724,622]],'#234059');
+if(v>=11&&v<17)p=[...p.slice(0,3),'Hai chromatid không chị em trao đổi cho nhau các đoạn tương ứng. Vòng sáng đánh dấu vị trí trao đổi trên cùng một cánh của mỗi NST.','Trao đổi hai chiều','Hai chromatid ngoài giữ nguyên'];
+if(v>=17&&v<22)p=[...p.slice(0,3),'Sau trao đổi, một chromatid xanh mang đoạn hồng và một chromatid hồng mang đoạn xanh. Các đoạn đổi màu biểu thị tổ hợp allele mới.','2 chromatid tái tổ hợp','Trong 4 chromatid của cặp đang xét'];
+c.save();c.translate(360,357);
+let D=[-1,1],pair=step(1,5),a=step(28,33.5),b=step(50,55.5),turn=step(40,45),m=step(34,38),n=step(56,60),X=161,Y=135;
+function cell(x,y,w,h,f,r=0){
+ c.save();c.translate(x,y);c.rotate(r);let pts=[];
+ for(let i=0;i<=360;i++){let u=i*pi/180,s=Math.sin(u),z=Math.abs(s);pts.push([w*Math.cos(u)*mix(1,2*Math.sqrt(z/(1+z)),f),h*s])}
+ c.beginPath();pts.forEach(q=>c.lineTo(...q));c.closePath();c.fillStyle=glow(-38,-45,310,'#265372','#0a263e');c.fill();c.strokeStyle='#4287a6';c.lineWidth=6;c.stroke();c.strokeStyle='#a1e5ed';c.lineWidth=2;c.stroke();c.restore()
+}
+function pole(x,y){oval(x,y,22,22,glow(x,y,22,'#ffbb40aa','#ffc64800'));for(let i=0;i<10;i++)line([[x,y],[x+14*Math.cos(i*pi/5),y+14*Math.sin(i*pi/5)]],gold,1.6);oval(x,y,5,5,gold)}
+function rod(points,col,w){line(points,'#091a32',w+3);line(points,col,w);line(points.map(([x,y])=>[x-w*.17,y]),'#ffffff50',w*.21)}
+function axis(x,y,u,z){c.setLineDash([6,7]);line([[x,y],[u,z]],'#b6dfe4');c.setLineDash([])}
+if(k===1){
+ label('PHÓNG TO   /   CẶP NST SỐ 1',-164,-230,22,mint,700);
+ let cross=step(9,13)-step(16,19.5),swap=v>=14.5;
+ for(let h of D){
+ let col=cols[(h+1)/2];label(h<0?'NST kép 1':'NST kép 2',h*125-58,-175,23,col,700);
+ for(let d of D){
+ let inner=d===-h,pts=[];
+ for(let j=-140;j<=160;j+=2){
+ let x=h*125+d*(8+64*Math.min(1,Math.abs(j)/84));
+ if(inner&&j>38)x=mix(x,h*(60-120*stepLocal(j)),cross*Math.min(1,(j-38)/27));
+ pts.push([x,j])}
+ rod(pts,col,23);
+ if(inner&&swap)line(pts.slice(115),cols[(1-h)/2],23)
+ }
+ oval(h*125,0,18,12,white,'#19334c',3)
+ }
+ function stepLocal(j){let u=Math.min(1,Math.max(0,(j-38)/104));return u*u*(3-2*u)}
+ if(v>=11&&v<17)oval(0,90,33+3*Math.sin(5*v),33+3*Math.sin(5*v),null,gold,3);
+ c.textAlign='center';label(v<11?'Hai chromatid không chị em':v<17?'Vị trí trao đổi chéo':'Hai chromatid mang đoạn mới',0,230,24,gold,700)
+}else{
+ if(v<38)cell(0,0,251-27*m,290+22*m,m,pi/2);
+ else for(let h of D){
+ if(v<60)cell(h*X,0,151-6*n,224+34*n,n);
+ else for(let d of D)cell(h*X,d*Y,145,125,0);
+ }
+ let I=step(21.9,24)*(1-step(33,36)),II=step(41,45)*(1-step(55,58));
+ if(k===2)axis(0,-217,0,217);
+ for(let h of D){
+ let cx=h*X;
+ if(k===6)axis(cx-135,0,cx+135,0);
+ c.save();c.globalAlpha=I;pole(h*257,0);c.restore();
+ c.save();c.globalAlpha=II;for(let d of D)pole(cx,d*195);c.restore();
+ c.save();c.globalAlpha=step(35,38)*(1-step(40,42));oval(cx,0,92,173,'#13284a','#8db6ea',3);c.restore();
+ for(let d of D){c.save();c.globalAlpha=step(57,61);oval(cx,d*Y,115,78,'#13284a','#8db6ea',3);c.restore()}
+ for(let i=0;i<3;i++){
+ let r=i-1,L=[42,34,26][i]-turn*10,base=h*(i===1?-1:1),idx=2*i+(base+1)/2;
+ let x=mix(h*mix(115,25,pair)+r*18*(1-pair),h*47,step(22,25));x=mix(x,cx,a)+r*72*turn;
+ let y=r*113*(1-turn)+h*15*(1-pair)+r*29*Math.sin(pi*turn);
+ c.save();c.globalAlpha=I;line([[h*257,0],[x,y]],gold,2.5);c.restore();
+ for(let d of D){
+ let yy=y+d*(b*Y+turn*4*(1-b));
+ c.save();c.globalAlpha=II;line([[cx,d*195],[x,yy]],gold,2);c.restore();
+ c.save();c.translate(x,yy);c.rotate(turn*pi/2);
+ let arm=d*mix(16,11,turn),tip=arm*(1-2.65*step(50,52)),mid=d*(1-turn)*3;
+ let pts=[[tip,-L],[mid,0],[tip,L]];
+ if(v<2){let f=1-step(0,2);pts=Array.from({length:51},(_,j)=>{let u=j/25-1;return [mix(mid,tip,Math.abs(u))+f*14*Math.sin(9*u+i),L*u+f*8*Math.sin(13*u+d)]});rod(pts,cols[idx],10-7*f)}else rod(pts,cols[idx],10);
+ if(!i&&d===-h&&v>=22)line([[mix(mid,tip,.58),L*.58],[tip,L]],cols[1-idx],10);
+ oval(mid,0,4,4,white,'#092239',1.3);c.restore()
+ }
+ }
+ }
+ if(v>5&&v<7)oval(0,-113,74,60,null,gold,2.5)
+}
+c.restore();
+label(String(k+1).padStart(2,'0')+'   /   '+p[2],767,153,22,mint,700);label(p[1],765,218,k===1?43:48,white,700);
+let str='',y=277;for(let w of p[3].split(' ')){c.font='26px Liberation Sans, Arial';if(c.measureText(str+w).width>465){label(str,767,y,26,muted);y+=37;str=''}str+=w+' '}label(str,767,y,26,muted);
+c.fillStyle='#103249';c.beginPath();c.roundRect(762,477,486,123,17);c.fill();label(p[4],785,526,32,mint,700);label(p[5],785,568,22);
+line([[36,643],[1244,643]],'#234059');cols.forEach((col,i)=>oval(47+i*18,682,7,7,col));label('3 cặp NST tương đồng',157,690,21,muted);oval(425,682,5,5,white);label('Tâm động',442,690,21,muted);line([[603,682],[645,682]],gold,3);label('Sợi thoi phân bào',657,690,21,muted);label('Mô hình giản lược',1061,690,20,muted);
+[...tabs.children].forEach((b,i)=>b.classList.toggle('on',i===k));seek.value=v;time.textContent=Math.floor(v)+' / 68 s';play.textContent=running?'Ⅱ Tạm dừng':'▶ Phát'}
+function jump(s){running=false;t=s;draw(t)}
+phases.forEach((p,i)=>{let b=document.createElement('button');b.textContent=p[6];b.onclick=()=>{jump(p[7]);if(i===1){running=true;draw(t)}};tabs.append(b)});
+play.onclick=()=>{if(t>=68)t=0;running=!running;draw(t)};reset.onclick=()=>{t=0;running=true};seek.oninput=()=>jump(+seek.value);full.onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+function tick(now){if(running){t+=Math.min(.1,(now-last)/1000)*+speed.value;if(t>=68){t=68;running=false}draw(t)}last=now;requestAnimationFrame(tick)}draw(0);requestAnimationFrame(tick)
+</script></html>
